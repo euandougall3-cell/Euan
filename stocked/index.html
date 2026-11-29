@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<title>Stocked</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Stocked">
+<style>
+/* VOICE: Apple-clean. Quiet, native, nothing decorative; the content is the interface.
+   IDEA: an iOS system app (Reminders + Health): inset grouped lists, large titles, translucent bars.
+   PICTURE: the kitchen grid of white cards, each with a big rounded number and a thin stock capsule.
+   COLOUR and TYPE: iOS grouped background, white cards, system blue for actions, green stock, red low; SF Pro / SF Rounded via system fonts.
+   LAYOUT: phone column, large title header, bottom tab bar with icons, bottom sheets with a close button. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f2f2f7,#000);--card:light-dark(#fff,#1c1c1e);--card2:light-dark(#fff,#2c2c2e);--ink:light-dark(#000,#fff);
+--mute:light-dark(#8a8a8e,#8d8d93);--sep:light-dark(#c6c6c8,#38383a);--fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));
+--blue:light-dark(#007aff,#0a84ff);--green:light-dark(#34c759,#30d158);--red:light-dark(#ff3b30,#ff453a);--orange:light-dark(#ff9500,#ff9f0a);
+--bar:light-dark(rgba(249,249,249,.86),rgba(22,22,22,.86));--shadow:light-dark(0 1px 2px rgba(0,0,0,.04),none)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{overscroll-behavior-y:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",system-ui,Roboto,sans-serif;letter-spacing:-.01em;overflow-x:clip;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-font-smoothing:antialiased}
+input{-webkit-user-select:text;user-select:text}
+button,input,select{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--blue) 60%,transparent);outline-offset:2px}
+.num{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.app{max-width:560px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-left)) calc(100px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;margin:0 -16px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px)}
+.hrow{display:flex;justify-content:flex-end;gap:4px;min-height:32px}
+h1{font-size:34px;line-height:1.1;font-weight:700;letter-spacing:.01em;margin:2px 0 0}
+.sub{color:var(--mute);font-size:15px;margin-top:2px}
+.tbtn{height:32px;min-width:32px;padding:0 6px;border-radius:16px;color:var(--blue);display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:17px}
+.tbtn[hidden]{display:none}
+.tbtn svg{width:22px;height:22px}
+h2{font-size:13px;line-height:1;font-weight:400;color:var(--mute);margin:24px 16px 8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:460px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tile{text-align:left;background:var(--card);border-radius:14px;padding:12px 14px 14px;min-height:112px;display:flex;flex-direction:column;gap:6px;box-shadow:var(--shadow);transition:transform .15s,background .15s}
+.tile:active{transform:scale(.97);background:light-dark(#e5e5ea,#2c2c2e)}
+.tile .nm{font-size:15px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.tile .amt{font-size:28px;font-weight:600;line-height:1;white-space:nowrap;margin-top:auto}
+.tile .amt small{font-size:15px;font-weight:500;color:var(--mute);margin-left:4px;font-family:-apple-system,system-ui,sans-serif}
+.tile .st{font-size:13px;color:var(--mute);min-height:16px;white-space:nowrap}
+.tile.low .st{color:var(--red);font-weight:600}
+.cap{height:4px;border-radius:2px;background:var(--fill);overflow:hidden}
+.cap i{display:block;height:100%;border-radius:2px;background:var(--green);transition:width .4s cubic-bezier(.2,.8,.2,1)}
+.tile.low .cap i{background:var(--red)}
+.welcome{display:flex;flex-direction:column;align-items:center;text-align:center;padding:28px 8px 0}
+.appicon{width:88px;height:88px;border-radius:20px;background:linear-gradient(160deg,#3ad16a,#1fa84a);display:grid;place-items:center;box-shadow:0 8px 24px rgba(52,199,89,.28)}
+.welcome h3{font-size:30px;line-height:1.12;font-weight:700;margin:22px 0 28px;text-wrap:balance}
+.feat{display:grid;gap:22px;text-align:left;width:100%;max-width:380px;margin-bottom:32px}
+.feat div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}
+.feat svg{width:34px;height:34px;color:var(--blue);margin-top:2px}
+.feat b{display:block;font-size:16px;font-weight:600}
+.feat span{font-size:15px;color:var(--mute);line-height:1.35}
+.btn{min-height:50px;border-radius:14px;padding:0 20px;font-weight:600;background:var(--blue);color:#fff;font-size:17px;transition:opacity .15s}
+.btn:active{opacity:.7}
+.btn:disabled{opacity:.35}
+.btn.plain{background:var(--fill);color:var(--blue)}
+.btn.danger{background:var(--fill);color:var(--red)}
+.btn.wide{width:100%}
+.link{color:var(--blue);font-size:17px;min-height:44px;padding:0 8px}
+.group{background:var(--card);border-radius:12px;overflow:hidden;box-shadow:var(--shadow)}
+.addform{display:grid;grid-template-columns:minmax(0,1fr) 58px 70px 36px;gap:6px;align-items:center;padding:6px 6px 6px 14px}
+.addform input,.addform select{height:38px;border:0;border-radius:9px;background:var(--fill);padding:0 10px;font-size:17px;width:100%}
+.addform #add-n{background:none;padding:0}.addform input:focus-visible,.addform select:focus-visible{outline:none;box-shadow:inset 0 0 0 1.5px var(--blue)}
+.addform .plus{width:36px;height:36px;border-radius:18px;background:var(--blue);color:#fff;display:grid;place-items:center}
+input,select{height:44px;border-radius:10px;border:0;background:var(--fill);padding:0 12px;font-size:17px;width:100%}
+select{-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 14px) 52%,calc(100% - 9px) 52%;background-size:5px 5px;background-repeat:no-repeat;padding-right:24px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.chip{min-height:38px;min-width:46px;border-radius:19px;background:var(--fill);padding:0 14px;font-weight:500;font-size:16px;white-space:nowrap;transition:background .15s,color .15s}
+.chip[aria-pressed=true]{background:var(--blue);color:#fff}
+.staples .chip{background:var(--card);color:var(--blue);box-shadow:var(--shadow)}
+.lbl{font-size:13px;color:var(--mute);margin:18px 4px 0}
+.fx{display:grid;grid-template-columns:64px auto 64px minmax(0,1fr);gap:8px;align-items:center;margin-top:10px}
+.fx span{font-size:22px;color:var(--mute);text-align:center}
+.fx input{text-align:center}
+.li{display:flex;align-items:center;gap:4px;padding-left:4px;min-height:52px;position:relative}
+.li+.li::before{content:"";position:absolute;top:0;left:52px;right:0;border-top:.5px solid var(--sep)}
+.ck{width:44px;height:44px;flex:none;display:grid;place-items:center}
+.ck span{width:23px;height:23px;border-radius:50%;border:1.5px solid var(--sep);display:grid;place-items:center;transition:.2s}
+.ck svg{width:13px;height:13px;opacity:0;transition:.2s}
+.li.done .ck span{background:var(--blue);border-color:var(--blue)}
+.li.done .ck svg{opacity:1}
+.li .nm{flex:1;padding:8px 0;overflow-wrap:anywhere}
+.li.done .nm{color:var(--mute)}
+.li .nm small{display:block;color:var(--mute);font-size:13px}
+.li .nm small.r{color:var(--orange)}
+.qty{min-height:44px;padding:0 14px 0 10px;color:var(--mute);white-space:nowrap;display:flex;align-items:center;gap:6px}
+.qty svg{width:8px;height:13px;opacity:.5}
+.empty{color:var(--mute);text-align:center;padding:40px 12px}
+.cta{margin-top:16px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep);padding:6px 16px env(safe-area-inset-bottom)}
+nav div{max-width:420px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr}
+nav button{min-height:50px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:500;position:relative}
+nav button svg{width:26px;height:26px}
+nav button[aria-current=page]{color:var(--blue)}
+.badge[hidden]{display:none}
+.badge{position:absolute;top:2px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:12px;font-weight:600;display:grid;place-items:center;padding:0 5px}
+.scrim{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.32);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:560px;background:light-dark(#f2f2f7,#1c1c1e);border-radius:14px 14px 0 0;padding:8px 16px calc(20px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .35s cubic-bezier(.2,.9,.25,1);max-height:92vh;overflow:auto;position:relative}
+.scrim.on .sheet{transform:none}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--sep);margin:0 auto 12px}
+.x{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:15px;background:var(--fill);color:var(--mute);display:grid;place-items:center}
+.x svg{width:11px;height:11px}
+.sheet h3{font-size:22px;font-weight:700;margin:4px 44px 0 4px;line-height:1.2}
+.sheet .have{color:var(--mute);margin:2px 4px 0;font-size:15px}
+.panel{background:var(--card2);border-radius:12px;padding:4px 14px 14px;margin-top:14px}
+.stepper{display:grid;grid-template-columns:50px minmax(0,1fr) 50px;gap:8px;margin:14px 0 12px}
+.stepper button{height:50px;border-radius:12px;background:var(--fill);color:var(--blue);font-size:26px;font-weight:400}
+.stepper input{height:50px;text-align:center;font-size:24px;font-weight:600;font-family:ui-rounded,-apple-system,system-ui,sans-serif}
+.field{display:grid;gap:6px;margin-bottom:12px;font-size:13px;color:var(--mute)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stack{display:grid;gap:10px;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:calc(74px + env(safe-area-inset-bottom));transform:translate(-50%,16px) scale(.98);z-index:30;background:light-dark(rgba(30,30,30,.92),rgba(60,60,64,.94));color:#fff;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-radius:14px;padding:6px 6px 6px 16px;display:flex;align-items:center;gap:10px;width:min(528px,calc(100% - 32px));min-height:50px;opacity:0;pointer-events:none;transition:.25s cubic-bezier(.2,.9,.25,1)}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast span{flex:1;font-size:15px}
+.toast button{min-height:38px;border-radius:10px;color:#64d2ff;font-weight:600;padding:0 12px}
+.toast button[hidden]{display:none}
+.note{font-size:13px;color:var(--mute);margin:10px 16px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="hrow">
+      <button class="tbtn" id="share" aria-label="Share list" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v11M8 7.5l4-4 4 4M7 11H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/></svg></button>
+      <button class="tbtn" id="menu" aria-label="Options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9.5"/><circle cx="7.8" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="16.2" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg></button>
+    </div>
+    <h1 id="title">Kitchen</h1><div class="sub" id="sub"></div>
+  </header>
+  <main id="view"></main>
+</div>
+<nav><div>
+  <button id="tab-kitchen" aria-current="page"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="8" height="8" rx="2.2"/><rect x="13" y="3" width="8" height="8" rx="2.2"/><rect x="3" y="13" width="8" height="8" rx="2.2"/><rect x="13" y="13" width="8" height="8" rx="2.2"/></svg>Kitchen</button>
+  <button id="tab-list"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="5" cy="6" r="1.6" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="5" cy="18" r="1.6" fill="currentColor" stroke="none"/><path d="M10 6h10M10 12h10M10 18h10"/></svg>List<span class="badge" id="badge" hidden></span></button>
+</div></nav>
+<div class="scrim" id="scrim"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"><span id="toast-t"></span><button id="toast-u">Undo</button></div>
+<datalist id="known"></datalist>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- platform: native app (Capacitor) or web ---------- */
+const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
+const PL=NATIVE&&CAP.Plugins||{};
+const tick=(heavy)=>{try{PL.Haptics&&PL.Haptics.impact({style:heavy?'MEDIUM':'LIGHT'})}catch(e){}};
+
+/* ---------- units, aisles, amounts ---------- */
+const UNITS=['pcs','g','kg','ml','L','pack'];
+const COUNT=u=>u==='pcs'||u==='pack';
+const AISLES=[['Frozen',/frozen|ice cream|pizza/i,'#4b8fd6'],['Produce',/apple|banana|berr|orange(?! juice)|lemon|lime|potato|onion|garlic|tomato|lettuce|spinach|carrot|pepper|broccoli|avocado|cucumber|mushroom|veg|fruit|grape|kale|celery|herb|cilantro|ginger|squash/i,'#3f9a64'],
+['Meat & fish',/chicken|beef|pork|turkey|salmon|tuna|fish|shrimp|bacon|sausage|ham|steak|lamb|thigh|breast|ground/i,'#d9402a'],['Dairy & eggs',/milk|egg|cheese|butter|yogurt|yoghurt|cream|kefir/i,'#e0a419'],
+['Bakery',/bread|bagel|tortilla|wrap|bun|pita|muffin|croissant|loaf/i,'#b9773c'],['Drinks',/juice|coffee|tea\b|soda|water|beer|wine|pop\b/i,'#8a5cc7'],
+['Household',/paper|soap|detergent|towel|tissue|foil|bag|shampoo|toothpaste|cleaner|sponge/i,'#7a8a80'],['Pantry',/rice|pasta|oat|flour|sugar|salt|oil|sauce|can|bean|cereal|spice|honey|peanut|jam|vinegar|lentil|stock|broth|noodle|chip|cracker|nut/i,'#c06a2b']];
+const OTHER=['Other',null,'#7a8a80'];
+const aisle=n=>AISLES.find(a=>a[1].test(n))||OTHER;
+const ORDER=[...AISLES.map(a=>a[0]),'Other'];
+const CHIPS={pcs:[1,2,3,4,6],g:[50,100,200,250,500],kg:[.25,.5,1],ml:[100,250,500,1000],L:[.25,.5,1],pack:[1,2]};
+const FRACS=[[1,4],[1,3],[1,2],[2,3],[3,4]];
+const STEP={pcs:1,g:50,kg:.25,ml:50,L:.25,pack:1};
+const DEF={pcs:1,g:500,kg:1,ml:1000,L:1,pack:1};
+const STAPLES=[['Eggs',12,'pcs'],['Milk',2,'L'],['Bread',1,'pcs'],['Butter',454,'g'],['Cheese',400,'g'],['Bananas',6,'pcs'],['Apples',6,'pcs'],['Onions',3,'pcs'],['Potatoes',2,'kg'],['Tomatoes',4,'pcs'],['Chicken breasts',1000,'g'],['Ground beef',454,'g'],['Pasta',900,'g'],['Rice',2,'kg'],['Coffee',1,'pack'],['Toilet paper',1,'pack']];
+const cl=x=>{x=Math.round(x*1e9)/1e9;return Math.abs(x)<1e-6?0:x};
+const UNI={'1/2':'½','1/3':'⅓','2/3':'⅔','1/4':'¼','3/4':'¾','1/5':'⅕','2/5':'⅖','3/5':'⅗','4/5':'⅘','1/6':'⅙','5/6':'⅚','1/8':'⅛','3/8':'⅜','5/8':'⅝','7/8':'⅞'};
+const UNIV=Object.fromEntries(Object.entries(UNI).map(([k,v])=>{const[a,b]=k.split('/');return[v,a/b]}));
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+/* 1.3333 -> "1⅓" (pretty) or "1 1/3" (plain, for inputs) */
+function frac(x,plain){x=cl(x);const w=Math.floor(x+1e-9),f=cl(x-w);if(f===0)return String(w);
+  for(let d=2;d<=16;d++){const n=Math.round(f*d);if(n>0&&n<d&&Math.abs(f-n/d)<1e-6){const g=gcd(n,d),k=(n/g)+'/'+(d/g);
+    if(plain)return (w?w+' ':'')+k;return (w?w:'')+(UNI[k]||(w?' ':'')+k)}}
+  return String(Math.round(x*100)/100)}
+function parseAmt(s){s=String(s).trim().replace(/[½⅓⅔¼¾⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]/g,m=>' '+UNIV[m]+' ');let t=0,ok=false;
+  for(const p of s.split(/\s+/).filter(Boolean)){let v;if(p.includes('/')){const[a,b]=p.split('/').map(Number);v=b>0?a/b:NaN}else v=Number(p);if(!isFinite(v))return NaN;t+=v;ok=true}
+  return ok?cl(t):NaN}
+function fq(q,u){q=cl(q);if(u==='g'||u==='ml'){if(q>=1000)return frac(q/1000)+(u==='g'?' kg':' L');return Math.round(q)+' '+u}
+  return u==='pcs'?frac(q):frac(q)+' '+u}
+const inputVal=(q,u)=>(u==='g'||u==='ml')?String(Math.round(q)):frac(q,true);
+const newId=()=>Math.random().toString(36).slice(2,10);
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const lowDef=(b,u)=>COUNT(u)?(b<=2?0:Math.max(1,Math.floor(b*.25))):cl(b*.25);
+
+/* ---------- state + storage ---------- */
+const KEY='stocked.v1';
+let S={items:{},list:[],ts:0};
+let tab='kitchen',undo=null,remote=null,writing=false,pending=false;
+try{const raw=localStorage.getItem(KEY);if(raw)S=JSON.parse(raw)}catch(e){}
+function save(){S.ts=Date.now();const j=JSON.stringify(S);try{localStorage.setItem(KEY,j)}catch(e){}
+  if(PL.Preferences)PL.Preferences.set({key:KEY,value:j}).catch(()=>{});push()}
+async function push(){if(!remote)return;if(writing){pending=true;return}writing=true;
+  try{await remote.set({json:JSON.stringify(S),ts:S.ts})}catch(e){}writing=false;if(pending){pending=false;push()}}
+function adopt(json){try{const d=JSON.parse(json);if(d&&d.items&&(d.ts||0)>(S.ts||0)){S=d;try{localStorage.setItem(KEY,json)}catch(e){}render()}}catch(e){}}
+if(PL.Preferences)PL.Preferences.get({key:KEY}).then(r=>r&&r.value&&adopt(r.value)).catch(()=>{});
+(async()=>{try{if(NATIVE||!window.claude||!claude.use)return;const db=await claude.use('db'),user=await claude.use('user');if(!db||!user)return;
+  const id=await user.id();const ref=db.collection('data/users/'+id).doc('state');
+  const snap=await Promise.race([ref.get(),new Promise(r=>setTimeout(()=>r(null),10000))]);remote=ref;
+  const ex=snap&&(typeof snap.exists==='function'?snap.exists():snap.exists);const d=ex&&(typeof snap.data==='function'?snap.data():snap);
+  if(d&&d.json&&(d.ts||0)>(S.ts||0))adopt(d.json);else if(S.ts)push();
+}catch(e){}})();
+
+const items=()=>Object.values(S.items);
+const key=(n,u)=>n.trim().toLowerCase()+'|'+u;
+const find=(n,u)=>items().find(i=>key(i.name,i.unit)===key(n,u));
+const findName=n=>items().find(i=>i.name.toLowerCase()===n.trim().toLowerCase());
+function ensure(n,u,buy){let it=find(n,u);if(!it){it={id:newId(),name:cap(n.trim()),unit:u,stock:0,buy,low:lowDef(buy,u),seen:false};S.items[it.id]=it}return it}
+const openEntry=id=>S.list.find(l=>l.itemId===id&&!l.checked);
+function addToList(it,qty,auto){const e=openEntry(it.id);if(e){e.qty=qty;return e}const n={id:newId(),itemId:it.id,qty,checked:false,auto:!!auto};S.list.push(n);return n}
+const isLow=it=>it.stock<=it.low;
+const openByName=n=>S.list.some(l=>!l.checked&&S.items[l.itemId]&&S.items[l.itemId].name.toLowerCase()===n.toLowerCase());
+
+/* ---------- render ---------- */
+const WELCOME=`<div class="welcome"><div class="appicon"><svg width="50" height="50" viewBox="0 0 100 100" fill="#fff"><rect x="14" y="20" width="72" height="14" rx="7"/><rect x="14" y="43" width="52" height="14" rx="7"/><rect x="14" y="66" width="30" height="14" rx="7" fill="#fff3c4"/></svg></div>
+  <h3>Welcome to Stocked</h3>
+  <div class="feat">
+   <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg><p style="margin:0"><b>Start with a list</b><span>You don't count your kitchen first. What you check off at the store becomes your stock.</span></p></div>
+   <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z"/><path d="M12 3v9h9"/></svg><p style="margin:0"><b>Tap what you use</b><span>A whole carton, 2 eggs or a third of a loaf. Two taps, and it's counted.</span></p></div>
+   <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/></svg><p style="margin:0"><b>Your list writes itself</b><span>When something runs low, it goes on your list.</span></p></div>
+  </div>
+  <button class="btn wide" data-a="start" style="max-width:380px">Start my first list</button>
+  <button class="link" data-a="log" style="margin-top:8px">Log what I already have</button>
+  <button class="link" data-a="sample">Try it with sample groceries</button></div>`;
+
+function render(){
+  const stocked=items().filter(i=>i.seen),low=stocked.filter(isLow),open=S.list.filter(l=>!l.checked&&S.items[l.itemId]);
+  $('#tab-kitchen').setAttribute('aria-current',tab==='kitchen'?'page':'false');
+  $('#tab-list').setAttribute('aria-current',tab==='list'?'page':'false');
+  $('#badge').hidden=!open.length;$('#badge').textContent=open.length;
+  $('#share').hidden=!(tab==='list'&&open.length);
+  $('#known').innerHTML=items().map(i=>`<option value="${esc(i.name)}">`).join('');
+  if(tab==='kitchen'){
+    $('#title').textContent='Kitchen';
+    $('#sub').textContent=stocked.length?`${stocked.length} item${stocked.length===1?'':'s'} · ${low.length?low.length+' running low':'all stocked'}`:'Nothing tracked yet';
+    if(!stocked.length){$('#view').innerHTML=WELCOME;return}
+    const groups={};stocked.forEach(i=>{(groups[aisle(i.name)[0]]??=[]).push(i)});
+    $('#view').innerHTML=ORDER.filter(g=>groups[g]).map(g=>`<h2>${g}</h2><div class="grid">${groups[g].sort((a,b)=>a.name.localeCompare(b.name)).map(tile).join('')}</div>`).join('')+
+      `<div class="cta"><button class="btn plain wide" data-a="log">Add something you have</button></div><p class="note">Tap anything you used, all of it or just part. When something runs low, it goes on your list.</p>`;
+  }else{
+    $('#title').textContent='List';
+    const done=S.list.filter(l=>l.checked&&S.items[l.itemId]);
+    $('#sub').textContent=open.length?`${open.length} to buy`+(done.length?` · ${done.length} in the cart`:''):(done.length?`${done.length} in the cart`:'Nothing to buy');
+    const groups={};open.forEach(l=>{(groups[aisle(S.items[l.itemId].name)[0]]??=[]).push(l)});
+    $('#view').innerHTML=`<form class="group addform" id="add"><input id="add-n" list="known" placeholder="Add item" autocomplete="off" aria-label="Item" required><input id="add-q" aria-label="Amount" value="1" class="num"><select id="add-u" aria-label="Unit">${UNITS.map(u=>`<option>${u}</option>`).join('')}</select><button class="plus" aria-label="Add"><svg width="14" height="14" viewBox="0 0 14 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 1v12M1 7h12"/></svg></button></form>`+
+      (!items().some(i=>i.seen)?`<h2>Common items</h2><div class="chips staples" style="margin:0 4px">${STAPLES.map((s,i)=>openByName(s[0])?'':`<button class="chip" data-staple="${i}">${esc(s[0])}</button>`).join('')}</div>`:'')+
+      ORDER.filter(g=>groups[g]).map(g=>`<h2>${g}</h2><div class="group">${groups[g].map(li).join('')}</div>`).join('')+
+      (done.length?`<h2>In your cart</h2><div class="group">${done.map(li).join('')}</div><p class="note">Checked items are already counted in your kitchen.</p><div><button class="btn wide" data-a="finish">Done shopping</button></div>`:'')+
+      (S.list.length&&!open.length&&!done.length?'<p class="empty">All caught up.</p>':'');
+    $('#add').onsubmit=e=>{e.preventDefault();const n=$('#add-n').value.trim(),q=parseAmt($('#add-q').value),u=$('#add-u').value;if(!n||!(q>0))return;
+      const it=ensure(n,u,q);addToList(it,q);it.buy=q;if(!it.seen)it.low=lowDef(q,u);tick();save();render();$('#add-n').focus()};
+    $('#add-n').oninput=()=>{const it=findName($('#add-n').value);if(it){$('#add-u').value=it.unit;$('#add-q').value=inputVal(it.buy,it.unit)}};
+    $('#add-u').onchange=()=>{$('#add-q').value=inputVal(DEF[$('#add-u').value],$('#add-u').value)};
+  }
+}
+function tile(i){const pct=Math.min(100,i.buy?i.stock/i.buy*100:0),lo=isLow(i),onl=openEntry(i.id);
+  const p=fq(i.stock,i.unit).split(' '),amt=i.unit==='pcs'?`${esc(frac(i.stock))}<small>left</small>`:`${esc(p[0])}<small>${esc(p[1]||'')}</small>`;
+  return `<button class="tile${lo?' low':''}" data-item="${i.id}"><span class="nm">${esc(i.name)}</span><span class="amt num">${i.stock<=0?'Out':amt}</span><span class="st">${lo?(i.stock<=0?(onl?'On your list':'Out'):(onl?'Low · On your list':'Running low')):''}</span><span class="cap"><i style="width:${pct}%"></i></span></button>`}
+function li(l){const it=S.items[l.itemId];const meta=!l.checked?(l.auto?`<small class="r">Ran low${it.stock>0?' · have '+esc(fq(it.stock,it.unit)):''}</small>`:(it.seen&&it.stock>0?`<small>Have ${esc(fq(it.stock,it.unit))}</small>`:'')):'';
+  return `<div class="li${l.checked?' done':''}"><button class="ck" data-check="${l.id}" aria-label="${l.checked?'Uncheck':'Check off'} ${esc(it.name)}"><span><svg viewBox="0 0 13 13" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 7l3 3 5-6.5"/></svg></span></button><span class="nm">${esc(it.name)}${meta}</span><button class="qty num" data-entry="${l.id}">${esc(fq(l.qty,it.unit))}${it.unit==='pcs'?' pcs':''}<svg viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l5 5-5 5"/></svg></button></div>`}
+
+/* ---------- sheets ---------- */
+function sheet(html){$('#toast').classList.remove('on');$('#sheet').innerHTML='<div class="grab"></div><button class="x" id="x" aria-label="Close"><svg viewBox="0 0 11 11" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M1.5 1.5l8 8M9.5 1.5l-8 8"/></svg></button>'+html;$('#x').onclick=close;$('#scrim').classList.add('on');const f=$('#sheet').querySelector('[autofocus]');if(f)setTimeout(()=>f.focus(),50)}
+function close(){$('#scrim').classList.remove('on')}
+$('#scrim').onclick=e=>{if(e.target.id==='scrim')close()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+const Q=s=>$('#sheet').querySelector(s);
+const stepper=(v,u,id)=>`<div class="stepper"><button data-step="-1" aria-label="Less">−</button><input id="${id}" value="${esc(inputVal(v,u))}" aria-label="Amount" autocomplete="off"><button data-step="1" aria-label="More">+</button></div>`;
+function bindStep(id,u,after){$('#sheet').querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{const inp=Q('#'+id),v=parseAmt(inp.value)||0;
+  inp.value=inputVal(Math.max(0,cl(v+(+b.dataset.step)*STEP[u])),u);after&&after()})}
+
+/* Use sheet: whole amounts, any fraction, or type anything like "1/3" or "1 1/2" */
+function useSheet(it){
+  const base=COUNT(it.unit)?1:it.buy;
+  const fracLbl=COUNT(it.unit)?(it.unit==='pack'?'Part of one pack':'Part of one'):`Part of the ${fq(it.buy,it.unit)} pack`;
+  let amt=Math.min(it.stock>0?it.stock:CHIPS[it.unit][0],CHIPS[it.unit][0]);
+  sheet(`<h3>${esc(it.name)}</h3><p class="have">You have ${esc(it.stock>0?fq(it.stock,it.unit)+(it.unit==='pcs'?' left':''):'none left')}</p>
+  <div class="panel"><div class="lbl">How much did you use?</div>
+  <div class="chips">${CHIPS[it.unit].map(c=>`<button class="chip" data-v="${c}">${esc(fq(c,it.unit))}</button>`).join('')}</div>
+  <div class="lbl">${esc(fracLbl)}</div>
+  <div class="chips">${FRACS.map(([n,d])=>`<button class="chip" data-v="${base*n/d}" data-f="${n}/${d}">${UNI[n+'/'+d]}</button>`).join('')}<button class="chip" id="fx-o" aria-expanded="false">Other…</button></div>
+  <div class="fx" id="fx" hidden><input id="fx-n" class="num" inputmode="numeric" value="1" aria-label="Top number"><span>/</span><input id="fx-d" class="num" inputmode="numeric" value="5" aria-label="Bottom number"><button class="chip" id="fx-s">Set</button></div>
+  ${stepper(amt,it.unit,'use-q')}</div>
+  <div class="stack"><button class="btn wide" id="use-go"></button>
+  <div class="two"><button class="btn plain" id="use-all">Used it all</button><button class="btn plain" id="use-edit">Edit</button></div></div>`);
+  const sync=(fromInput)=>{if(fromInput){const v=parseAmt(Q('#use-q').value);amt=v>0?v:0}else Q('#use-q').value=inputVal(amt,it.unit);
+    const ok=amt>0;Q('#use-go').disabled=!ok;Q('#use-go').textContent=ok?'Use '+fq(amt,it.unit):'Pick an amount';
+    $('#sheet').querySelectorAll('[data-v]').forEach(c=>c.setAttribute('aria-pressed',String(Math.abs(+c.dataset.v-amt)<1e-6)))};
+  sync(false);
+  Q('#use-q').oninput=()=>sync(true);
+  bindStep('use-q',it.unit,()=>sync(true));
+  $('#sheet').querySelectorAll('[data-v]').forEach(c=>c.onclick=()=>{amt=cl(+c.dataset.v);tick();sync(false)});
+  Q('#fx-o').onclick=()=>{const f=Q('#fx');f.hidden=!f.hidden;Q('#fx-o').setAttribute('aria-expanded',String(!f.hidden));if(!f.hidden)Q('#fx-d').select()};
+  Q('#fx-s').onclick=()=>{const n=+Q('#fx-n').value,d=+Q('#fx-d').value;if(!(n>0&&d>0))return;amt=cl(base*n/d);tick();sync(false)};
+  Q('#use-go').onclick=()=>{if(amt>0)use(it,amt)};
+  Q('#use-all').onclick=()=>use(it,it.stock);
+  Q('#use-edit').onclick=()=>editSheet(it)}
+function use(it,amt){const before=it.stock;it.stock=Math.max(0,cl(it.stock-amt));let added=null;
+  if(isLow(it)&&!openEntry(it.id))added=addToList(it,it.buy,true).id;
+  undo={id:it.id,before,added};tick(!!added);save();close();render();
+  toast(`Used ${fq(Math.min(amt,before),it.unit)} · ${it.name}`+(added?' · added to list':''))}
+function editSheet(it){
+  sheet(`<h3>Edit ${esc(it.name)}</h3><p class="have">Fix any number. Fractions like 1/3 work.</p><div style="height:16px"></div>
+  <label class="field">Name<input id="e-n" value="${esc(it.name)}"></label>
+  <div class="two"><label class="field">You have<input id="e-s" value="${esc(inputVal(it.stock,it.unit))}"></label><label class="field">Unit<select id="e-u">${UNITS.map(u=>`<option${u===it.unit?' selected':''}>${u}</option>`).join('')}</select></label></div>
+  <div class="two"><label class="field">Usually buy<input id="e-b" value="${esc(inputVal(it.buy,it.unit))}"></label><label class="field">Add to list at<input id="e-l" value="${esc(inputVal(it.low,it.unit))}"></label></div>
+  <div class="stack"><button class="btn wide" id="e-go">Save</button><button class="btn danger wide" id="e-del">Stop tracking</button></div>`);
+  Q('#e-go').onclick=()=>{const n=Q('#e-n').value.trim();if(n)it.name=n;it.unit=Q('#e-u').value;
+    const s=parseAmt(Q('#e-s').value),b=parseAmt(Q('#e-b').value),l=parseAmt(Q('#e-l').value);
+    if(s>=0)it.stock=s;if(b>0)it.buy=b;if(l>=0)it.low=l;
+    if(it.stock>0)it.seen=true;if(isLow(it)&&it.seen&&!openEntry(it.id))addToList(it,it.buy,true);save();close();render()};
+  Q('#e-del').onclick=()=>{delete S.items[it.id];S.list=S.list.filter(l=>l.itemId!==it.id);save();close();render()}}
+function entrySheet(l){const it=S.items[l.itemId];
+  sheet(`<h3>${esc(it.name)}</h3><p class="have">How much are you buying${it.unit==='pcs'?'':' ('+esc(it.unit)+')'}?</p>${stepper(l.qty,it.unit,'q-q')}
+  <div class="stack"><button class="btn wide" id="q-go">Save</button><button class="btn danger wide" id="q-del">Remove from list</button></div>`);
+  bindStep('q-q',it.unit);
+  Q('#q-go').onclick=()=>{const v=parseAmt(Q('#q-q').value);if(!(v>0))return;if(l.checked)it.stock=Math.max(0,cl(it.stock-l.qty+v));l.qty=v;it.buy=v;save();close();render()};
+  Q('#q-del').onclick=()=>{if(l.checked)it.stock=Math.max(0,cl(it.stock-l.qty));S.list=S.list.filter(x=>x!==l);save();close();render()}}
+function logSheet(){
+  sheet(`<h3>Log what you have</h3><p class="have">Only add what you want to track. Everything else comes in from your list.</p><div style="height:16px"></div>
+  <label class="field">Item<input id="g-n" list="known" autocomplete="off" autofocus></label>
+  <div class="two"><label class="field">Amount<input id="g-q" value="1"></label><label class="field">Unit<select id="g-u">${UNITS.map(u=>`<option>${u}</option>`).join('')}</select></label></div>
+  <button class="btn wide" id="g-go" style="margin-top:4px">Add to kitchen</button>`);
+  Q('#g-u').onchange=()=>{Q('#g-q').value=inputVal(DEF[Q('#g-u').value],Q('#g-u').value)};
+  Q('#g-go').onclick=()=>{const n=Q('#g-n').value.trim(),q=parseAmt(Q('#g-q').value),u=Q('#g-u').value;if(!n||!(q>0))return;
+    const it=ensure(n,u,q);it.stock=cl(it.stock+q);if(!it.seen){it.buy=q;it.low=lowDef(q,u)}it.seen=true;tick();save();close();render();undo=null;toast(`${it.name} added to your kitchen`)}}
+function menuSheet(){
+  sheet(`<h3>Options</h3><p class="have">Everything saves on this phone as you go.</p><div class="stack">
+  <button class="btn plain wide" id="m-s">Load sample groceries</button><button class="btn danger wide" id="m-r">Start over</button></div>`);
+  Q('#m-s').onclick=()=>{sample();close()};
+  Q('#m-r').onclick=()=>{sheet(`<h3>Start over?</h3><p class="have">This clears your kitchen and your list. You can't undo it.</p><div class="stack"><button class="btn danger wide" id="r-yes">Clear everything</button><button class="btn plain wide" id="r-no">Cancel</button></div>`);
+    Q('#r-no').onclick=close;Q('#r-yes').onclick=()=>{S={items:{},list:[],ts:0};save();close();tab='kitchen';render()}}}
+function sample(){S={items:{},list:[],ts:0};
+  [['Eggs',12,'pcs',7],['Milk',2,'L',.5],['Bread',1,'pcs',2/3],['Butter',454,'g',300],['Cheese',400,'g',250],['Bananas',6,'pcs',2],['Apples',6,'pcs',4],['Onions',3,'pcs',1.5],['Potatoes',2,'kg',1.25],['Tomatoes',4,'pcs',3],['Chicken breasts',1000,'g',600],['Ground beef',454,'g',0],['Pasta',900,'g',450],['Rice',2,'kg',1.5],['Coffee',1,'pack',.25],['Toilet paper',1,'pack',.5]]
+  .forEach(([n,b,u,s])=>{const it=ensure(n,u,b);it.stock=s;it.seen=true;if(isLow(it))addToList(it,b,true)});
+  addToList(ensure('Orange juice','L',1.75),1.75);save();tab='kitchen';render();undo=null;toast('Sample groceries loaded')}
+
+/* ---------- share the list ---------- */
+async function shareList(){const open=S.list.filter(l=>!l.checked&&S.items[l.itemId]);if(!open.length)return;
+  const groups={};open.forEach(l=>{(groups[aisle(S.items[l.itemId].name)[0]]??=[]).push(l)});
+  const text='Grocery list\n'+ORDER.filter(g=>groups[g]).map(g=>'\n'+g+'\n'+groups[g].map(l=>{const it=S.items[l.itemId];return '• '+it.name+' — '+fq(l.qty,it.unit)}).join('\n')).join('\n');
+  undo=null;
+  try{if(PL.Share){await PL.Share.share({title:'Grocery list',text});return}if(navigator.share){await navigator.share({title:'Grocery list',text});return}}catch(e){if(e&&/cancel|abort/i.test(String(e.message||e.name)))return}
+  try{await navigator.clipboard.writeText(text);toast('List copied. Paste it anywhere.')}catch(e){toast('Couldn’t copy the list here.')}}
+
+/* ---------- toast ---------- */
+let tt;function toast(t){$('#toast-t').textContent=t;$('#toast-u').hidden=!undo;$('#toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{$('#toast').classList.remove('on');undo=null},5000)}
+$('#toast-u').onclick=()=>{if(!undo)return;const it=S.items[undo.id];if(it){it.stock=undo.before;if(undo.added)S.list=S.list.filter(l=>l.id!==undo.added)}undo=null;save();render();$('#toast').classList.remove('on')};
+
+/* ---------- events ---------- */
+$('#view').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.item){const it=S.items[t.dataset.item];if(it){tick();useSheet(it)}}
+  else if(t.dataset.check){const l=S.list.find(x=>x.id===t.dataset.check),it=l&&S.items[l.itemId];if(!it)return;
+    if(l.checked){it.stock=Math.max(0,cl(it.stock-l.qty));l.checked=false}else{const o=S.list.find(x=>x!==l&&x.itemId===l.itemId&&x.checked);
+      if(o){o.qty=cl(o.qty+l.qty);it.stock=cl(it.stock+l.qty);S.list=S.list.filter(x=>x!==l)}else{it.stock=cl(it.stock+l.qty);l.checked=true}it.seen=true}tick();save();render()}
+  else if(t.dataset.entry){const l=S.list.find(x=>x.id===t.dataset.entry);if(l)entrySheet(l)}
+  else if(t.dataset.staple){const s=STAPLES[+t.dataset.staple];const it=ensure(s[0],s[2],s[1]);addToList(it,s[1]);tick();save();render()}
+  else if(t.dataset.a==='start'){tab='list';render();setTimeout(()=>$('#add-n')&&$('#add-n').focus(),30)}
+  else if(t.dataset.a==='log')logSheet();
+  else if(t.dataset.a==='sample')sample();
+  else if(t.dataset.a==='finish'){const n=S.list.filter(l=>l.checked).length;S.list=S.list.filter(l=>!l.checked);tick(true);save();tab='kitchen';render();undo=null;toast(`${n} item${n===1?'':'s'} put away`)}
+});
+$('#tab-kitchen').onclick=()=>{tab='kitchen';render();scrollTo(0,0)};
+$('#tab-list').onclick=()=>{tab='list';render();scrollTo(0,0)};
+$('#menu').onclick=menuSheet;
+$('#share').onclick=shareList;
+render();
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
