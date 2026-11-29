@@ -674,7 +674,7 @@ function signIn(prefill=''){
   gate(`<div style="flex:1"></div>${ICON}<h1 class="gt">Sign In to Stocked</h1><p class="lead">Enter your email and we'll send you a code. No password to remember.</p>
   <form id="a-f"><div class="grp"><div class="row"><input id="a-email" class="left" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="Email address" value="${esc(prefill)}" aria-label="Email address"></div></div>
   <p class="gf err" id="a-err"></p><div class="btns"><button class="btn" id="a-go">Continue</button></div></form><div style="flex:1.4"></div>
-  <p class="gf" style="text-align:center">Stocked is for people 18 and older. By continuing you agree to the Terms and Privacy Policy.</p>`);
+  <p class="gf" style="text-align:center">Stocked is for people 18 and older. By continuing you agree to the <a href="terms.html" target="_blank" style="color:var(--blue)">Terms</a> and <a href="privacy.html" target="_blank" style="color:var(--blue)">Privacy Policy</a>.</p>`);
   G('#a-f').onsubmit=async e=>{e.preventDefault();const email=G('#a-email').value.trim().toLowerCase(),b=G('#a-go');
     if(!/^\S+@\S+\.\S+$/.test(email)){G('#a-err').textContent='Enter a valid email address.';return}
     busy(b,true,'Continue');const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});busy(b,false,'Continue');
@@ -751,7 +751,7 @@ function consentScreen(onboarding){let on=!!(profile&&profile.research_consent);
    ${pt(I.lock,'var(--green)','What’s never included','Your email, your name or anything else that identifies you.')}
    ${pt(I.chart,'var(--orange)','How it’s used','Only as combined trends across many households. These trends may be shared with or sold to grocers, food companies and researchers.')}</div>
   <div class="grp" style="margin-top:22px"><div class="row"><span class="lab">Share anonymous data</span><button class="sw" id="k-sw" role="switch" aria-checked="${on}" aria-label="Share anonymous data"></button></div></div>
-  <p class="gf">Off unless you turn it on. Stocked works exactly the same either way, and you can change this any time in Settings.</p>
+  <p class="gf">Off unless you turn it on. Stocked works exactly the same either way, and you can change this any time in Settings. <a href="privacy.html" target="_blank" style="color:var(--blue)">Read the Privacy Policy</a></p>
   <p class="gf err" id="k-err"></p><div class="btns"><button class="btn" id="k-go">Continue</button></div>`);
   G('#k-sw').onclick=()=>{on=!on;G('#k-sw').setAttribute('aria-checked',String(on));tick()};
   G('#k-go').onclick=async()=>{const b=G('#k-go');busy(b,true,'Continue');const ok=await setConsent(on);
@@ -768,7 +768,8 @@ function accountSheet(){if(!sb||!user){toast('Accounts work in the installed app
   <p class="gf">${on?'You’re helping build anonymous food trends. Thank you.':'Nothing about how you use Stocked is shared.'}</p>
   <div class="grp" style="margin-top:28px"><button class="row press tint" id="ac-out" style="justify-content:center">Sign Out</button></div>
   <div class="grp" style="margin-top:20px"><button class="row press danger" id="ac-del">Delete Account</button></div>
-  <p class="gf">Deleting your account permanently erases your kitchen, list, meals, profile and any shared data.</p>`});
+  <p class="gf">Deleting your account permanently erases your kitchen, list, meals, profile and any shared data.</p>
+  <div class="grp" style="margin-top:28px"><a class="row press" href="privacy.html" target="_blank" style="color:inherit;text-decoration:none"><span class="lab">Privacy Policy</span>${I.chev}</a><a class="row press" href="terms.html" target="_blank" style="color:inherit;text-decoration:none"><span class="lab">Terms of Use</span>${I.chev}</a><a class="row press" href="mailto:hello@stayingstocked.com" style="color:inherit;text-decoration:none"><span class="lab">Contact Us</span><span class="val">hello@stayingstocked.com</span></a></div>`});
   Q('#ac-p').onclick=()=>{close();setTimeout(()=>profileScreen(false),250)};
   Q('#ac-why').onclick=()=>{close();setTimeout(()=>consentScreen(false),250)};
   Q('#ac-sw').onclick=async()=>{const b=Q('#ac-sw'),v=b.getAttribute('aria-checked')!=='true';b.setAttribute('aria-checked',String(v));tick();
